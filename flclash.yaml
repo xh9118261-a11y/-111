@@ -54,7 +54,7 @@ dns:
       - https://doh.pub/dns-query
 
 proxies:
-  - name: "SG-REALITY"
+  - name: "🇸🇬新加坡-REALITY"
     type: vless
     server: sg-sgp08.altare.global
     port: 34776
@@ -65,7 +65,7 @@ proxies:
     packet-encoding: xudp
     flow: xtls-rprx-vision
     encryption: ""
-    servername: www.microsoft.com
+    servername: www.cloudflare.com
     client-fingerprint: chrome
     reality-opts:
       public-key: "66R80cF3NFDlWdlmNxqh-yuKMvhL01zBRN7Obp3FbTY"
@@ -76,7 +76,7 @@ proxy-groups:
   - name: "PROXY"
     type: select
     proxies:
-      - SG-REALITY
+      - 🇸🇬新加坡-REALITY
       - DIRECT
 
 # 规则集：MetaCubeX 官方维护，每天自动更新，走直连下载（节点没通也能更新）
@@ -123,6 +123,12 @@ rule-providers:
     url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs"
 
 rules:
+  # 0) Speedtest 测速强制走代理，测的才是节点速度
+  - PROCESS-NAME,org.zwanoo.android.speedtest,PROXY
+  - DOMAIN-SUFFIX,speedtest.net,PROXY
+  - DOMAIN-SUFFIX,ookla.com,PROXY
+  - DOMAIN-SUFFIX,speedtestcustom.com,PROXY
+
   # 1) 中国常用 App 进程直连（TUN/VPN 模式下生效，整个 App 不走代理）
   - PROCESS-NAME,com.tencent.mm,DIRECT
   - PROCESS-NAME,com.tencent.mobileqq,DIRECT
@@ -137,6 +143,9 @@ rules:
   - PROCESS-NAME,com.dianping.v1,DIRECT
   - PROCESS-NAME,com.ss.android.ugc.aweme,DIRECT
   - PROCESS-NAME,com.ss.android.article.news,DIRECT
+  - PROCESS-NAME,com.bytedance.android.doubaoime,DIRECT
+  - PROCESS-NAME,com.larus.nova,DIRECT
+  - PROCESS-NAME,com.dragon.read,DIRECT
   - PROCESS-NAME,tv.danmaku.bili,DIRECT
   - PROCESS-NAME,com.xingin.xhs,DIRECT
   - PROCESS-NAME,com.sina.weibo,DIRECT
@@ -195,6 +204,14 @@ rules:
   - DOMAIN-SUFFIX,bilibili.com,DIRECT
   - DOMAIN-SUFFIX,douyin.com,DIRECT
   - DOMAIN-SUFFIX,toutiao.com,DIRECT
+  - DOMAIN-SUFFIX,doubao.com,DIRECT
+  - DOMAIN-SUFFIX,doubaocdn.com,DIRECT
+  - DOMAIN-SUFFIX,fanqienovel.com,DIRECT
+  - DOMAIN-SUFFIX,fqnovel.com,DIRECT
+  - DOMAIN-SUFFIX,snssdk.com,DIRECT
+  - DOMAIN-SUFFIX,pstatp.com,DIRECT
+  - DOMAIN-SUFFIX,byteimg.com,DIRECT
+  - DOMAIN-SUFFIX,volcengine.com,DIRECT
   - DOMAIN-SUFFIX,bytedance.com,DIRECT
   - DOMAIN-SUFFIX,jd.com,DIRECT
   - DOMAIN-SUFFIX,meituan.com,DIRECT
