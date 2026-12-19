@@ -70,6 +70,7 @@ proxies:
     reality-opts:
       public-key: "66R80cF3NFDlWdlmNxqh-yuKMvhL01zBRN7Obp3FbTY"
       short-id: "bf59e6ba491adbd2"
+      support-x25519mlkem768: true
 
 proxy-groups:
   - name: "PROXY"
