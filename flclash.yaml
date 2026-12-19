@@ -1,3 +1,5 @@
+# FlClash / Mihomo 配置：VLESS + REALITY + 国内流量直连分流
+# 分流逻辑：中国域名、中国 IP、中国 App -> DIRECT 直连；其余 -> PROXY 代理
 mixed-port: 7890
 allow-lan: false
 mode: rule
@@ -5,12 +7,38 @@ log-level: info
 ipv6: false
 unified-delay: true
 tcp-concurrent: true
+find-process-mode: strict
+
+# 域名嗅探：App 直接连 IP 时也能识别域名，命中国内规则
+sniffer:
+  enable: true
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    QUIC:
+      ports: [443, 8443]
 
 dns:
   enable: true
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.localhost"
+    - "localhost"
+    - "*.home.arpa"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "+.pool.ntp.org"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "connectivitycheck.*.com"
+    - "+.push.apple.com"
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
@@ -20,6 +48,10 @@ dns:
   proxy-server-nameserver:
     - 223.5.5.5
     - 119.29.29.29
+  nameserver-policy:
+    "+.cn":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
 
 proxies:
   - name: "SG-REALITY"
@@ -46,7 +78,152 @@ proxy-groups:
       - SG-REALITY
       - DIRECT
 
+# 规则集：MetaCubeX 官方维护，每天自动更新，走直连下载（节点没通也能更新）
+rule-providers:
+  cn_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    proxy: DIRECT
+    path: ./ruleset/cn_domain.mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs"
+  cn_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    proxy: DIRECT
+    path: ./ruleset/cn_ip.mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs"
+  private_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    proxy: DIRECT
+    path: ./ruleset/private_domain.mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs"
+  private_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    proxy: DIRECT
+    path: ./ruleset/private_ip.mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs"
+  foreign_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    proxy: DIRECT
+    path: ./ruleset/foreign_domain.mrs
+    url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs"
+
 rules:
-  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  # 1) 中国常用 App 进程直连（TUN/VPN 模式下生效，整个 App 不走代理）
+  - PROCESS-NAME,com.tencent.mm,DIRECT
+  - PROCESS-NAME,com.tencent.mobileqq,DIRECT
+  - PROCESS-NAME,com.tencent.tim,DIRECT
+  - PROCESS-NAME,com.tencent.wework,DIRECT
+  - PROCESS-NAME,com.eg.android.AlipayGphone,DIRECT
+  - PROCESS-NAME,com.taobao.taobao,DIRECT
+  - PROCESS-NAME,com.tmall.wireless,DIRECT
+  - PROCESS-NAME,com.jingdong.app.mall,DIRECT
+  - PROCESS-NAME,com.xunmeng.pinduoduo,DIRECT
+  - PROCESS-NAME,com.sankuai.meituan,DIRECT
+  - PROCESS-NAME,com.dianping.v1,DIRECT
+  - PROCESS-NAME,com.ss.android.ugc.aweme,DIRECT
+  - PROCESS-NAME,com.ss.android.article.news,DIRECT
+  - PROCESS-NAME,tv.danmaku.bili,DIRECT
+  - PROCESS-NAME,com.xingin.xhs,DIRECT
+  - PROCESS-NAME,com.sina.weibo,DIRECT
+  - PROCESS-NAME,com.zhihu.android,DIRECT
+  - PROCESS-NAME,com.smile.gifmaker,DIRECT
+  - PROCESS-NAME,com.netease.cloudmusic,DIRECT
+  - PROCESS-NAME,com.tencent.qqmusic,DIRECT
+  - PROCESS-NAME,com.baidu.searchbox,DIRECT
+  - PROCESS-NAME,com.baidu.BaiduMap,DIRECT
+  - PROCESS-NAME,com.baidu.netdisk,DIRECT
+  - PROCESS-NAME,com.autonavi.minimap,DIRECT
+  - PROCESS-NAME,com.tencent.map,DIRECT
+  - PROCESS-NAME,com.sdu.didi.psnger,DIRECT
+  - PROCESS-NAME,ctrip.android.view,DIRECT
+  - PROCESS-NAME,com.MobileTicket,DIRECT
+  - PROCESS-NAME,com.qiyi.video,DIRECT
+  - PROCESS-NAME,com.tencent.qqlive,DIRECT
+  - PROCESS-NAME,com.youku.phone,DIRECT
+  - PROCESS-NAME,com.hunantv.imgo.activity,DIRECT
+  - PROCESS-NAME,com.ximalaya.ting.android,DIRECT
+  - PROCESS-NAME,com.ss.android.lark,DIRECT
+  - PROCESS-NAME,com.alibaba.android.rimet,DIRECT
+  - PROCESS-NAME,com.quark.browser,DIRECT
+  - PROCESS-NAME,com.UCMobile,DIRECT
+  - PROCESS-NAME,com.xunlei.downloadprovider,DIRECT
+  - PROCESS-NAME,com.tencent.tmgp.sgame,DIRECT
+  - PROCESS-NAME,com.tencent.tmgp.pubgmhd,DIRECT
+  - PROCESS-NAME,com.tencent.tmgp.lolm,DIRECT
+  - PROCESS-NAME,com.miHoYo.Yuanshen,DIRECT
+  - PROCESS-NAME,com.miHoYo.hkrpg,DIRECT
+  - PROCESS-NAME,com.kurogame.mingchao,DIRECT
+  - PROCESS-NAME,com.icbc,DIRECT
+  - PROCESS-NAME,com.chinamworld.main,DIRECT
+  - PROCESS-NAME,com.android.bankabc,DIRECT
+  - PROCESS-NAME,cmb.pb,DIRECT
+
+  # 2) 局域网 / 本地直连
+  - DOMAIN,localhost,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - RULE-SET,private_domain,DIRECT
+  - RULE-SET,private_ip,DIRECT,no-resolve
+
+  # 3) 中国域名直连：.cn 后缀 + 主要生态域名（规则集下载失败时的兜底）
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,tencent.com,DIRECT
+  - DOMAIN-SUFFIX,weixin.qq.com,DIRECT
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+  - DOMAIN-SUFFIX,taobao.com,DIRECT
+  - DOMAIN-SUFFIX,tmall.com,DIRECT
+  - DOMAIN-SUFFIX,alibaba.com,DIRECT
+  - DOMAIN-SUFFIX,aliyun.com,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,toutiao.com,DIRECT
+  - DOMAIN-SUFFIX,bytedance.com,DIRECT
+  - DOMAIN-SUFFIX,jd.com,DIRECT
+  - DOMAIN-SUFFIX,meituan.com,DIRECT
+  - DOMAIN-SUFFIX,pinduoduo.com,DIRECT
+  - DOMAIN-SUFFIX,xiaohongshu.com,DIRECT
+  - DOMAIN-SUFFIX,weibo.com,DIRECT
+  - DOMAIN-SUFFIX,zhihu.com,DIRECT
+  - DOMAIN-SUFFIX,163.com,DIRECT
+  - DOMAIN-SUFFIX,netease.com,DIRECT
+  - DOMAIN-SUFFIX,kuaishou.com,DIRECT
+  - DOMAIN-SUFFIX,didichuxing.com,DIRECT
+  - DOMAIN-SUFFIX,ctrip.com,DIRECT
+  - DOMAIN-SUFFIX,12306.cn,DIRECT
+  - DOMAIN-SUFFIX,gov.cn,DIRECT
+  - DOMAIN-SUFFIX,edu.cn,DIRECT
+  - DOMAIN-SUFFIX,apple.com.cn,DIRECT
+  - DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+  - DOMAIN-SUFFIX,microsoft.com.cn,DIRECT
+
+  # 4) 中国域名规则集直连（覆盖绝大多数国内网站/App 域名，每天自动更新）
+  - RULE-SET,cn_domain,DIRECT
+
+  # 5) 已知国外域名走代理（避免无谓的 DNS 解析检查）
+  - RULE-SET,foreign_domain,PROXY
+
+  # 6) 中国 IP 直连（App 直连 IP、或域名解析到国内 IP 时命中）
+  - RULE-SET,cn_ip,DIRECT
+
+  # 7) 国外 QUIC(UDP 443) 拒绝，强制回退 TCP，Vision 拼接更稳；国内 QUIC 已在上面直连不受影响
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+
+  # 8) 其余全部走代理
   - MATCH,PROXY
