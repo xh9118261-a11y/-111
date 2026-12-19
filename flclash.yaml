@@ -75,6 +75,8 @@ proxies:
 proxy-groups:
   - name: "PROXY"
     type: select
+    url: https://www.gstatic.com/generate_204
+    interval: 300
     proxies:
       - SG-REALITY
       - DIRECT
@@ -128,6 +130,9 @@ rules:
   - DOMAIN-SUFFIX,speedtest.net,PROXY
   - DOMAIN-SUFFIX,ookla.com,PROXY
   - DOMAIN-SUFFIX,speedtestcustom.com,PROXY
+  # Muse 本身直连，避免聊天绕新加坡变卡
+  - DOMAIN-SUFFIX,meta.ai,DIRECT
+  - DOMAIN-SUFFIX,metaaivm.com,DIRECT
 
   # 1) 中国常用 App 进程直连（TUN/VPN 模式下生效，整个 App 不走代理）
   - PROCESS-NAME,com.tencent.mm,DIRECT
