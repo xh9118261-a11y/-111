@@ -1,0 +1,52 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+proxies:
+  - name: "SG-REALITY"
+    type: vless
+    server: sg-sgp08.altare.global
+    port: 34776
+    uuid: 7e0b612f-c452-43e2-ba54-de3aa92572bb
+    network: tcp
+    tls: true
+    udp: true
+    packet-encoding: xudp
+    flow: xtls-rprx-vision
+    encryption: ""
+    servername: www.microsoft.com
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "66R80cF3NFDlWdlmNxqh-yuKMvhL01zBRN7Obp3FbTY"
+      short-id: "bf59e6ba491adbd2"
+
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - SG-REALITY
+      - DIRECT
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - MATCH,PROXY
