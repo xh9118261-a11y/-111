@@ -54,7 +54,7 @@ dns:
       - https://doh.pub/dns-query
 
 proxies:
-  - name: "🇸🇬新加坡-REALITY"
+  - name: "SG-REALITY"
     type: vless
     server: sg-sgp08.altare.global
     port: 34776
@@ -76,7 +76,7 @@ proxy-groups:
   - name: "PROXY"
     type: select
     proxies:
-      - 🇸🇬新加坡-REALITY
+      - SG-REALITY
       - DIRECT
 
 # 规则集：MetaCubeX 官方维护，每天自动更新，走直连下载（节点没通也能更新）
