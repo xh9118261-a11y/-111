@@ -7,6 +7,8 @@ log-level: info
 ipv6: false
 unified-delay: true
 tcp-concurrent: true
+keep-alive-interval: 15
+global-client-fingerprint: chrome
 find-process-mode: strict
 
 # 域名嗅探：App 直接连 IP 时也能识别域名，命中国内规则
